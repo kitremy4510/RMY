@@ -1,0 +1,22 @@
+%code
+define public int ($case) {
+  -data=2;
+}
+
+define public bin 6 ($bits) {
+  -val=000000;
+}
+
+define public string ($message) {
+  -data="zero"@($case:0)
+  -data="nonzero"@(!$case:0)
+}
+
+setbin $bits 3 1;
+
+if ($message -contains "zero" -and $bits:"001000") {
+  return join("Rmy features work: ",$message,", bits=",$bits);
+} else {
+  return "Unexpected result";
+};
+%end

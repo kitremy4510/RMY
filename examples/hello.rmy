@@ -1,0 +1,9 @@
+%code
+define (^name^) {
+ -val="world";
+}
+
+return "Hello, ^name^!";
+wait 250;
+return 0;
+%end

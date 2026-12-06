@@ -1,0 +1,8 @@
+#! init env.std | battery charging brightness
+%code
+return join("Live battery: ",$7,"%");
+return join("Charging: ",$7[-charging]);
+return join("Environment battery: ",$env.std[-batterylevel],"%");
+return join("Environment brightness: ",$env.std[-brightness],"%");
+return 0;
+%end

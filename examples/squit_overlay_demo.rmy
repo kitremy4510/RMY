@@ -1,0 +1,47 @@
+%code
+
+define int ($mouseX) {
+ -data=0;
+}
+
+define int ($mouseY) {
+ -data=0;
+}
+
+define string ($notice) {
+ -data="Press Space to show the overlay";
+}
+
+define [keys] {
+ if ($0 -eq "Escape") {
+  return.close 0 -DREC;
+ };
+ bk;
+}
+
+window -DREC {
+ -title "Squit Window";
+ -size (64 40);
+ -pos (2 2);
+ -Squit;
+ -ShowSquit;
+ -windowlocation ^mouseX^ ^mouseY^;
+ -key [keys];
+
+ -shape (2 2) (20 2) (20 10) (2 10);
+ -fill 4F8CFF;
+ -text FFFFFF 3 4 "Hover: ^mouseX^, ^mouseY^ squits" 2;
+ -text 202124 2 14 "$notice.string" 2;
+ -windowend;
+};
+
+overlay {
+ -size (320 70);
+ -pos (40 40);
+ -opacity 0;
+ -show ($0 -eq "space") (1500) ($false);
+ -text 000000 15 15 "Space pressed; $2" 16;
+ -windowend;
+};
+
+%end

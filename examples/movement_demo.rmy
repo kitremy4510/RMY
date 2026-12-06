@@ -1,0 +1,62 @@
+%code
+
+define (^PLAYERX^) {
+ -val=40;
+}
+
+define (^PLAYERY^) {
+ -val=40;
+}
+
+define (^PLAYERX2^) {
+ -val=90;
+}
+
+define (^PLAYERY2^) {
+ -val=90;
+}
+
+define [movePlayer] {
+ if ($0 -eq "Left") {
+  ^PLAYERX^ = math.sub ^PLAYERX^ 10;
+  ^PLAYERX2^ = math.sub ^PLAYERX2^ 10;
+ };
+
+ if ($0 -eq "Right") {
+  ^PLAYERX^ = math.add ^PLAYERX^ 10;
+  ^PLAYERX2^ = math.add ^PLAYERX2^ 10;
+ };
+
+ if ($0 -eq "Up") {
+  ^PLAYERY^ = math.sub ^PLAYERY^ 10;
+  ^PLAYERY2^ = math.sub ^PLAYERY2^ 10;
+ };
+
+ if ($0 -eq "Down") {
+  ^PLAYERY^ = math.add ^PLAYERY^ 10;
+  ^PLAYERY2^ = math.add ^PLAYERY2^ 10;
+ };
+
+ if ($0 -eq "Escape") {
+  return.close;
+ };
+
+ bk;
+}
+
+window {
+ -title "Arrow-Key Movement";
+ -key [movePlayer];
+
+ -shape (^PLAYERX^ ^PLAYERY^) (^PLAYERX2^ ^PLAYERY^) (^PLAYERX2^ ^PLAYERY2^) (^PLAYERX^ ^PLAYERY2^);
+ -fill 4F8CFF;
+
+ -text FFFFFF ^PLAYERX^ ^PLAYERY^ "$0" 12;
+ -text 202124 20 350 "Use arrow keys. Escape quits." 16;
+
+ -windowclose $true;
+ -windowmaximize $false;
+ -windowend;
+};
+
+%end

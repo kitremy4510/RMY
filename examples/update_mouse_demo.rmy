@@ -1,0 +1,36 @@
+%code
+define public int ($boxX) {
+ -data=20;
+}
+define public int ($boxY) {
+ -data=20;
+}
+define public int ($boxX2) {
+ -data=70;
+}
+define public int ($boxY2) {
+ -data=70;
+}
+define private string ($secret) {
+ -data="Private duck";
+}
+
+UPDATE {
+ if ($3 -eq 1) {
+  $boxX = $4;
+  $boxY = $5;
+  $boxX2 = math.add($4,50);
+  $boxY2 = math.add($5,50);
+ };
+};
+
+window {
+ -title="Rmy UPDATE + Mouse";
+ -size (640 400);
+ -draggable;
+ -shape ($boxX $boxY) ($boxX2 $boxY) ($boxX2 $boxY2) ($boxX $boxY2);
+ -fill 4F8CFF;
+ -text 111111 20 330 "Hold the mouse to move the square. $secret" 16;
+ -windowend;
+};
+%end

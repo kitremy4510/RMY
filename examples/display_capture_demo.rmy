@@ -1,0 +1,23 @@
+%code
+overlay {
+ -id=20;
+ -title="Display Capture";
+ -size (400 250);
+ -pos (20 20);
+ -draggable;
+ -key [closeCapture];
+ -windowend;
+};
+
+~~ On regular Windows the primary display is 1.
+   Use 0 here when running RemyOS or HoneyOS. ~~
+render(
+ display.capture (0 0) (1360 0) (1360 768) (0 768) 2,
+ (0 0) (400 0) (400 250) (0 250) 20
+);
+
+define [closeCapture] {
+ overlay.destroy(20);
+ bk;
+}
+%end

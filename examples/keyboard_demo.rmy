@@ -1,0 +1,32 @@
+%code
+
+define (^message^) {
+ -val="Press a key inside this window";
+}
+
+define [checkKey] {
+ if ($0 -eq "Escape") {
+  ^message^ = "Escape was pressed";
+ };
+ bk;
+}
+
+window {
+ -title "Rmy Keyboard Input";
+
+ -shape (20 20) (610 20) (610 150) (20 150);
+ -fill EAF2FF;
+
+ -text 202124 45 48 "Last key: $0" 24;
+ -text 52606D 45 92 "^message^" 15;
+
+ -button "Check for Escape";
+ -action checkKey;
+
+ -windowclose true;
+ -windowminimize true;
+ -windowmaximize false;
+ -windowend;
+};
+
+%end

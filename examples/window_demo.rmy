@@ -1,0 +1,38 @@
+%code
+define (^mouseX^) {
+ -val=0;
+}
+
+define (^mouseY^) {
+ -val=0;
+}
+
+define (^boxColor^) {
+ -val="4F8CFF";
+}
+
+define [clicked] {
+ ^boxColor^ = "FF6B6B";
+ bk;
+}
+
+window {
+ -title "Rmy Drawing Window";
+ -windowlocation ^mouseX^ ^mouseY^;
+
+ -shape (60 70) (280 70) (280 210) (60 210);
+ -fill ^boxColor^;
+ -click [clicked];
+
+ -text 202124 75 105 "Click this shape" 20;
+ -click [clicked];
+ -text 555555 75 145 "Mouse: ^mouseX^, ^mouseY^" 14;
+
+ -textbox false;
+ -txtaction none;
+ -windowclose true;
+ -windowminimize true;
+ -windowmaximize false;
+ -windowend;
+};
+%end
