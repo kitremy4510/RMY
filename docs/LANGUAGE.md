@@ -59,7 +59,7 @@ The last command opens the desktop editor/runner.
 - `try`, `except`, `yes`, and `finally` provide structured error flow. A list fallback can be caught as `"&other.type"`.
 - `output.text([color,style,text],...)` uses four style bits in Strikethrough, Underline, Bold, Italic order.
 - Elements accept `rel|1:2`, `rel|any:2`, and `abs|76` references.
-- Simplified drawing includes `Create-Element text "000000" (0 0) "Ducks" 2;` and `Create-Element Box (0 0) (20 20) 2 -fill "FF0000" -click ducks();`.
+- Simplified drawing includes `Create-Element text "000000" (0 0) "Ducks" 18 2;` and `Create-Element Box (0 0) (20 20) 2 -fill "FF0000" -click ducks();`.
 - RS `.rs` programs use `page { ... };` and `page.jump(...)`. The desktop code app now supports multiple tabs and both `.rmy` and `.rs` files.
 
 ## Math
@@ -67,13 +67,13 @@ The last command opens the desktop editor/runner.
 Math operations produce values and can be used in assignments or variable definitions.
 
 ```rmy
-^answer^ = math.add 10 5;
-^difference^ = math.sub 10 5;
-^product^ = math.multiply 10 5;
-^quotient^ = math.div 10 5;
-^power^ = math.POW 2 8;
-^root^ = math.sqrt 81;
-^distance^ = math.abs(negative(12.5));
+define public int ($answer) math.add(10,5);
+define public int ($difference) math.sub(10,5);
+define public int ($product) math.multiply(10,5);
+define public float ($quotient) math.div(10,5);
+define public int ($power) math.POW(2,8);
+define public float ($root) math.sqrt(81);
+define public float ($distance) math.abs(negative(12.5));
 ```
 
 ## Compile to an EXE
@@ -108,7 +108,7 @@ The per-user association opens a double-clicked `.rmy` file with `dist\RmyFileLa
 
 ## Language syntax
 
-Most statements end in `;`.
+Most statements end in `;`. A complete program uses one outer `{ ... }` block. Snippets below may omit that outer block so you can insert them into an existing program.
 
 ## Comments
 
@@ -128,24 +128,21 @@ return "after"; ~~ an inline comment ~~ return 0;
 Comment markers inside quoted text are treated as ordinary text.
 
 ```rmy
-%code
-define (^count^) {
- -val=0;
-}
+{
+ define public int ($count) 0;
 
-define [sayHello] {
- return "hello";
- bk;
-}
+ function sayHello() {
+  return "hello";
+  bk;
+ }
 
-again:
-return "count is ^count^";
-^count^ = 1;
-if (^count^ -eq 1) {
- jump sayHello;
-};
-return 0;
-%end
+ return "count is $count";
+ $count = 1;
+ if ($count -eq 1) {
+  sayHello();
+ };
+ return 0;
+}
 ```
 
 - `return "text";` prints text. `return 0;` through `return 255;` ends the program with that exit code.
@@ -153,88 +150,86 @@ return 0;
 - `jump name;` and `jmp name;` call a `:name:` label or a function. `bk;` returns to the caller.
 - `wait 500;` pauses for milliseconds.
 - Labels use assembly syntax on their own line: `ducks:`. Jump to them with `jump ducks;` or `jmp ducks;`, and use `bk;` to return.
-- Variables are declared with `define (^name^) { -val=...; }`, read as `^name^`, and changed with `^name^ = value;`.
-- Functions are declared with `define [name] { ... }`.
+- Declare a typed variable with `define public int ($count) 0;`, read it as `$count`, and assign with `$count = value;`. Other types include `float` and `string`.
+- Declare functions with `function name() { ... }` and call them with `name();`. Use `bk;` to return to the caller.
 - `if (condition) { ... };` and `while (condition) { ... };` accept PowerShell-style comparison operators: `-eq`, `-ne`, `-gt`, `-ge`, `-lt`, `-le`, `-and`, `-or`, and `-not`. Symbolic order aliases are `>` (`-gt`), `<` (`-lt`), `>=` or `=>` (`-ge`), and `<=` or `=<` (`-le`).
 - Window button actions can name a function or contain a statement. Text and titles are refreshed automatically when referenced variables change.
 
 ## Windows and drawing
 
-Window code is written as dash commands inside a multiline `{ ... }` block. The equals sign remains optional for compatibility.
+Create a window with `Create-Element window ID`, followed by an optional settings block. Drawings are separate `Create-Element` commands that target that window ID. Use command-based creation for new programs; the legacy window-block form is retained for compatibility during migration.
 
 ```rmy
-define (^mouseX^) { -val=0; }
-define (^mouseY^) { -val=0; }
-define (^color^) { -val="4F8CFF"; }
+define public int ($mouseX) 0;
+define public int ($mouseY) 0;
+define public string ($color) "4F8CFF";
 
-define [turnRed] {
- ^color^ = "FF0000";
+function turnRed() {
+ $color = "FF0000";
  bk;
 }
 
-window {
- -title "Drawing";
- -windowlocation ^mouseX^ ^mouseY^;
-
- -shape (20 20) (220 20) (220 140) (20 140);
- -fill ^color^;
- -click [turnRed];
-
- -text 000000 40 55 "Click me" 22;
- -click [turnRed];
- -text 333333 40 90 "Mouse: ^mouseX^, ^mouseY^" 13;
-
- -windowclose true;
- -windowminimize true;
- -windowmaximize false;
- -windowend;
+UPDATE {
+ $mouseX = $4;
+ $mouseY = $5;
 };
+
+Create-Element window 2 {
+ -title="Drawing";
+ -size (320 200);
+ -windowclose $true;
+ -windowminimize $true;
+ -windowmaximize $false;
+};
+Create-Element Box (20 20) (220 140) 2 -fill $color -click turnRed();
+Create-Element text "000000" (40 55) "Click me" 22 2 -click turnRed();
+Create-Element text "333333" (40 90) "Mouse: $mouseX, $mouseY" 13 2;
 ```
 
-- `-shape` creates a filled polygon from three or more `(x y)` points.
-- `-fill` sets the preceding shape's fill color. Six-digit colors may omit `#`.
-- `-text color x y "content" size` draws text on the window canvas.
-- `-click [command]` attaches a function or Rmy command to the preceding shape or text.
-- `-windowlocation ^x^ ^y^` continuously stores the canvas-relative mouse position. It is disabled when omitted.
+- `Create-Element Shape (x y) ... windowID` creates a polygon from three or more points. `Create-Element Box (x1 y1) (x2 y2) windowID` creates a rectangle from opposite corners.
+- Add `-fill "RRGGBB"` to a shape command to set its fill color. Six-digit colors may omit `#`.
+- `Create-Element text "RRGGBB" (x y) "content" size windowID` draws text. The font size precedes the destination window ID.
+- Add `-click function()` to the shape or text command to attach a click action.
+- `$4` and `$5` report canvas-relative mouse coordinates. An `UPDATE` block can copy them into named variables.
 - Coordinates, colors, and text are redrawn from their variables automatically.
 
 ## Keyboard input
 
-The built-in global keyboard value contains the most recently pressed key while an Rmy window is active. It does not need to be declared. Its preferred spelling is `$0`:
+The built-in `$0` value contains the most recently pressed key while an Rmy window is active. It does not need to be declared:
 
 ```rmy
-window {
- -title "Keyboard Input";
- -text 000000 20 20 "Last key: $0" 18;
- -windowend;
+Create-Element window 2 {
+ -title="Keyboard Input";
 };
+Create-Element text "000000" (20 20) "Last key: $0" 18 2;
 ```
 
-The aliases `$0`, `$key.key`, `$k.key`, `^0^`, `^k^.key`, `^^k^.key^`, `^k.key^`, `^key^.key`, and `^^key^.key^` all refer to the same value. Named keys use Tk names such as `space`, `Return`, `Escape`, `Left`, and `F1`. The value remains set until another key is pressed or the program ends.
+Named keys use Tk names such as `space`, `Return`, `Escape`, `Left`, and `F1`. The value remains set until another key is pressed or the program ends. Older keyboard aliases remain supported for existing programs.
 
-Use `-key [function]` to execute a function whenever the window receives a keypress. `$0` is updated before the function runs:
+Set `-key function()` in the window's settings to run a function on each keypress. `$0` is updated before the function runs:
 
 ```rmy
-define [handleKey] {
+define public int ($x) 60;
+define public int ($x2) 110;
+
+function handleKey() {
  if ($0 -eq "Left") {
-  ^x^ = math.sub ^x^ 10;
-  ^x2^ = math.sub ^x2^ 10;
+  $x = math.sub($x,10);
+  $x2 = math.sub($x2,10);
  };
  bk;
 }
 
-window {
- -title "Keyboard Movement";
- -key [handleKey];
- -shape (^x^ 40) (^x2^ 40) (^x2^ 90) (^x^ 90);
- -fill 4F8CFF;
- -windowend;
+Create-Element window 2 {
+ -title="Keyboard Movement";
+ -key handleKey();
 };
+Create-Element Box ($x 40) ($x2 90) 2 -fill "4F8CFF";
 ```
 
-The key function may contain multiple lines. The window redraws after it finishes, so changed shape coordinates appear immediately.
+The window redraws after the key function finishes, so changed coordinates appear immediately.
 
-Other supported fields are `id`, `title`, `textbox`, `txtaction`, repeated `button`/`action` pairs, `draggable`, `windowclose`, `windowminimize`, and `windowmaximize`.
+Other supported window settings include `title`, `textbox`, `txtaction`, repeated `button`/`action` pairs, `draggable`, `windowclose`, `windowminimize`, and `windowmaximize`. Put the window ID in the creation command.
 
 ## Battery and standard environment
 
@@ -278,22 +273,30 @@ The warning is lazy: `any` does not show it if the program never reads either se
 Window flags accept the built-in boolean constants `$true` and `$false`. These constants are values, not user-defined variables:
 
 ```rmy
--textbox $false;
--windowclose $true;
--windowmaximize $false;
+Create-Element window 2 {
+ -textbox $false;
+ -windowclose $true;
+ -windowmaximize $false;
+};
 ```
 
 ## Exit-code display control
 
-Add an exit-display flag to `return`, `return.close`, inside a window, or on a window declaration. `return.close` closes every Rmy window and quits using the supplied code.
+Add an exit-display flag to `return`, `return.close`, or a window's settings. `return.close` closes every Rmy window and quits using the supplied code.
+
+Create a quiet window:
+
+```rmy
+Create-Element window 2 {
+ -title="Quiet window";
+ -DREC;
+};
+```
+
+To close all windows without displaying the exit code, use:
 
 ```rmy
 return.close 0 -DontReturnExitCode;
-
-window -DREC {
- -title "Quiet window";
- -windowend;
-};
 ```
 
 Aliases are `-DontReturnExitCode`, `-DREC`, `-dEC`, `-dECoEXE`, `-de`, `-dc`, and `-d`. The `-dECoEXE` form applies only to compiled executables; the others apply in both the editor and EXEs.
@@ -303,48 +306,45 @@ Aliases are `-DontReturnExitCode`, `-DREC`, `-dEC`, `-dECoEXE`, `-de`, `-dc`, an
 `-size (width height)` controls window size. `-pos (x y)` chooses a screen position and is clamped to the visible screen. One squit equals 10 ordinary window points.
 
 ```rmy
-window {
- -title "Squit tester";
+Create-Element window 2 {
+ -title="Squit tester";
  -size (64 40);
  -pos (2 2);
  -Squit;
  -ShowSquit;
- -windowend;
 };
 ```
 
-`-Squit`, `-q`, and `-s` enable squit units. `-ShowSquit`, `-ss`, `-sq`, `-QShowSquit`, `-Qss`, and `-Qsq` display the hovered squit cell and its coordinates. In squit mode, `-windowlocation` also reports squit coordinates.
+`-Squit`, `-q`, and `-s` enable squit units. `-ShowSquit`, `-ss`, `-sq`, `-QShowSquit`, `-Qss`, and `-Qsq` display the hovered squit cell and its coordinates. In squit mode, `$4` and `$5` also report squit coordinates.
 
 ## Overlays
 
-An overlay is borderless, always on top, and supports normal Rmy drawing and input commands.
+An overlay is borderless, always on top, and supports normal Rmy drawing and input commands. Create it with `Create-Element overlay ID` and target that ID with drawing commands:
 
 ```rmy
-overlay {
+Create-Element overlay 2 {
  -size (300 80);
  -pos (20 20);
  -opacity 0;
  -show ($0 -eq "space") (1500) ($false);
- -text 000000 10 10 "Space was pressed" 18;
- -windowend;
 };
+Create-Element text "000000" (10 10) "Space was pressed" 18 2;
 ```
 
 Opacity ranges from `-32768` (transparent) through `0` (half transparent) to `32767` (fully visible). `-show` receives a show condition, duration in milliseconds, and hide condition. Use duration `0` when the third condition controls hiding.
 
 ## Window IDs and destruction
 
-Every window and overlay has an ID. Set one with `-id`; omitted IDs are assigned automatically starting at `0`. The two destroy spellings intentionally work on either window type.
+Give each window or overlay an explicit ID in its `Create-Element` command. Use that ID when adding drawings or destroying the window. The two destroy spellings intentionally work on either window type.
 
 ```rmy
-overlay {
- -id=notice;
- -text FFFFFF 10 10 "Closing soon" 18;
- -windowend;
+Create-Element overlay "notice" {
+ -size (300 80);
 };
+Create-Element text "000000" (10 10) "Closing soon" 18 "notice";
 
 wait 1000;
-window.destroy(notice); ~~ overlay.destroy(notice) also works ~~
+window.destroy(notice); // overlay.destroy(notice) also works
 ```
 
 `self.destroy();`, `process.destroy(self);`, and `process.destroy(rmy);` close all Rmy windows and stop the current Rmy execution with code `0`.
@@ -365,11 +365,9 @@ For safety, `process.destroy(process,id)` only terminates a process created and 
 `render` creates a live screen texture in an existing Rmy window or overlay. The first four points select an area relative to the chosen display; the second four points define the destination area, and the final ID chooses the destination window.
 
 ```rmy
-overlay {
- -id=20;
+Create-Element overlay 20 {
  -size (400 250);
  -pos (20 20);
- -windowend;
 };
 
 render(
@@ -406,8 +404,8 @@ define string ($literal) {
  -data='$score';
 }
 
-^answer^ = math.add(6,2);
-^remainder^ = 7 % 3;
+define public int ($answer) math.add(6,2);
+define public int ($remainder) 7 % 3;
 return "$score.int";
 ```
 
@@ -449,17 +447,22 @@ define public string ($ducks) {
 
 ## Command-based window elements
 
-The original `window { ... }` syntax remains compatible. Elements can now also be created outside the window block:
+Use command-based creation for windows, overlays, and their drawings. Settings belong to the creation command; drawings are separate commands that target a window ID:
 
 ```rmy
-Create-Element window 2;
-Create-Element shape (0 0) (0 10) (10 10) (10 0) 2;
-Modify-Element 1:2 "000000%60" shapeClicked();
-Disable-Element (1:2);
-Activate-Element (1:2);
+function shapeClicked() {
+ return "Shape clicked";
+ bk;
+}
+
+Create-Element window 2 { -title="Elements"; -size (320 200); };
+Create-Element Shape (0 0) (0 100) (100 100) (100 0) 2;
+Modify-Element rel|1:2 "000000%60" shapeClicked();
+Disable-Element rel|1:2;
+Activate-Element rel|1:2;
 ```
 
-Each window starts with local element `0`; later elements use `1`, `2`, and so on. Every element also receives a process-wide unsigned 64-bit absolute object ID. Colors may use `RRGGBB%opacity`. `Modify-Element id "color" function()` recolors a shape or text element and adds or replaces its click action. Use `none` to remove the action. The older parenthesized and `[function]` forms remain compatible during migration.
+Local element `0` is the window itself; its first drawing uses `1`, followed by `2`, and so on. Every element also receives a process-wide unsigned 64-bit absolute object ID. Colors may use `RRGGBB%opacity`. `Modify-Element id "color" function()` recolors a shape or text element and adds or replaces its click action. Use `none` to remove the action. The older parenthesized and `[function]` forms remain compatible during migration.
 
 `Text-Box (inputColor) (x) (y) (defaultText) (defaultColor) (size) (outline) (variable);` adds editable text. A following `Text-Customize (block) (allow) (blockedStrings) (blockedReplacement) (replaceAny);` configures filtering. Use `String-Nothing` for no list and `Text-Any` for unrestricted characters. The current text is stored in the variable; its `active` and `ya` fields hold filtering metadata.
 
@@ -472,7 +475,8 @@ Each window starts with local element `0`; later elements use `1`, `2`, and so o
 The built-in editor now has saving (`Ctrl+S`), line numbers, absolute object IDs, clickable local object IDs, complete highlighting for the new commands, and multiple cursors. Ctrl+click adds a cursor; a normal click removes all extra cursors. The first four carets are red, blue, yellow, and green respectively.
 
 ```rmy
-^message^ = join("Duck ", "says ", $sound, " #", 3);
+define public string ($sound) "quack";
+define public string ($message) join("Duck ", "says ", $sound, " #", 3);
 ```
 
 Parameterized functions accept positional arguments named `!0`, `!1`, and onward. All three declaration forms are supported:
@@ -512,6 +516,9 @@ define string ($computer) {
 An `UPDATE { ... };` block runs immediately after each window refresh. `$3` is `1` while the left mouse button is held, and `$6` is `1` while the right mouse button is held. `$4` and `$5` contain the cursor's canvas X and Y coordinates. In squit mode, those coordinates are measured in squits.
 
 ```rmy
+define public int ($x) 20;
+define public int ($y) 20;
+
 UPDATE {
  if ($3 -eq 1) {
   $x = $4;
@@ -519,12 +526,11 @@ UPDATE {
  };
 };
 
-window {
+Create-Element window 2 {
  -title="Mouse tracker";
  -draggable;
- -text FFFFFF $x $y "Dragging" 16;
- -windowend;
 };
+Create-Element text "000000" ($x $y) "Dragging" 16 2;
 ```
 
 `-draggable` lets the window be moved by dragging its canvas. It is especially useful for overlays.
