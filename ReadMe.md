@@ -8,7 +8,7 @@ Made for fun by Kit Remy. Open source under the [MIT license](LICENSE).
 
 ## Get started
 
-The Windows source setup uses Python 3.10 or newer with Tkinter. The normal Windows Python installer includes Tkinter. The file association launcher is Windows-only.
+Python 3.12 with Tkinter is recommended for the Windows source setup, including image and audio dependencies. The normal Windows Python installer includes Tkinter. The file association launcher is Windows-only.
 
 Download this repository using **Code > Download ZIP** and extract it, or clone it with Git. Open a terminal in the extracted project folder and run:
 
